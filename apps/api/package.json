@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "gen-key": "tsx src/genKey.ts",
-    "build:lambda": "node scripts/build-lambda.mjs"
+    "build:lambda": "node scripts/build-lambda.mjs",
+    "scenarios:doc": "tsx test/scenarios/printScenarios.ts > ../../docs/LOGIC_TEST_SCENARIOS.md"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.16",

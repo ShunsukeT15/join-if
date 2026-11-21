@@ -94,7 +94,8 @@ packages/contracts API の型（web と api で共有）。ランタイム依存
 
 - 条件付き回答は「パターンの OR」。1パターン＝「選んだ人のうち N 人以上」AND「自分以外 M 人以上」。最大 5 パターン。
 - **条件は単調（参加者が増えて成立しなくなることがない）でなければならない。** 「X が来るなら行かない」のような否定条件を追加すると、最大の組み合わせが一意でなくなり集計方法が成り立たない。追加する場合はユーザーと仕様を決めてから。
-- `domain/solver.ts` を変えたら、`test/domain/solver.test.ts` の全探索照合（1万ケース、最大の一意性も確認）を通す。
+- `domain/solver.ts` を変えたら、`test/domain/solver.test.ts` の全探索照合（1万ケース、最大の一意性も確認）と `test/scenarios`（回答者ごとの正しさ）を通す。
+- 条件の種類やルールを足したら、`test/scenarios/scenarios.ts` に手計算の期待値つきのパターンを足し、`npm run scenarios:doc -w @himitsu/api` で一覧を更新する。`test/scenarios/oracle.ts` は集計ロジックと独立に保つ（solver のコードを import しない）。
 - 未回答は不参加。削除されたメンバーは「来ない人」として扱う。
 
 ## 7. データベースのルール
