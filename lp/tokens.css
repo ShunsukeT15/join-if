@@ -1,0 +1,30 @@
+:root {
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.8125rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.25rem; --text-xl: 1.5625rem; --text-2xl: 1.953rem; --text-3xl: 2.441rem;
+  --text-display-s: clamp(2.25rem, 4vw + 0.5rem, 3.75rem); --text-display: clamp(2.75rem, 5vw + 1rem, 5.25rem);
+  --text-section: clamp(2rem, 2.5vw + 1rem, 3.5rem); --text-title: clamp(1.25rem, 0.75vw + 0.875rem, 1.625rem); --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.375rem);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
+  --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+  --color-paper: oklch(97.2% 0.013 100); --color-paper-2: oklch(94.6% 0.02 100); --color-paper-3: oklch(91.5% 0.026 100);
+  --color-card: oklch(98.9% 0.007 100); --color-edge: oklch(82% 0.035 95); --color-fringe: oklch(99.2% 0.006 100);
+  --color-ink: oklch(23% 0.025 170); --color-ink-2: oklch(32% 0.022 170); --color-muted: oklch(45% 0.02 170);
+  --color-rule: oklch(87% 0.018 100);
+  --color-brand: #1f8a70; --color-accent: #187560; --color-accent-edge: #0e5444; --color-accent-ink: oklch(98.5% 0.008 100);
+  --color-accent-soft: #e6f4ef; --color-accent-text: #146652;
+  --color-sun: #f2b544; --color-sun-soft: oklch(90% 0.09 85);
+  --color-on-ink: oklch(96% 0.012 100); --color-on-ink-muted: oklch(83% 0.02 100);
+  --color-focus: oklch(46% 0.13 170); --color-focus-on-ink: #f2b544;
+  --font-display: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", ui-rounded, sans-serif; --font-body: var(--font-display); --font-outlier: var(--font-body);
+  --radius-card: 24px; --radius-stock: 16px; --radius-chip: 12px; --radius-pill: 999px; --rule-hair: 1px;
+  --shadow-card: 0 1px 2px oklch(23% 0.025 170 / 0.06), 0 12px 28px -14px oklch(23% 0.025 170 / 0.22);
+  --shadow-paper: drop-shadow(0 0 0.6px oklch(23% 0.025 170 / 0.3)) drop-shadow(1.5px 2.5px 1.5px oklch(23% 0.025 170 / 0.1)) drop-shadow(6px 14px 16px oklch(23% 0.025 170 / 0.13));
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .2 0 0 0 0 .1 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  --tear-a: polygon(0% 0.8px, 2.08% 6.9px, 4.17% 3.8px, 6.25% 0px, 8.33% 3.3px, 10.42% 3.8px, 12.5% 1.3px, 14.58% 4.9px, 16.67% 8.6px, 18.75% 9.2px, 20.83% 11.9px, 22.92% 13.8px, 25% 16px, 27.08% 12.3px, 29.17% 10.5px, 31.25% 13.5px, 33.33% 16px, 35.42% 9.6px, 37.5% 12.2px, 39.58% 11.8px, 41.67% 15px, 43.75% 13px, 45.83% 10.6px, 47.92% 10.8px, 50% 14px, 52.08% 11px, 54.17% 13.5px, 56.25% 9px, 58.33% 12px, 60.42% 15px, 62.5% 14.2px, 64.58% 11.8px, 66.67% 16px, 68.75% 13.6px, 70.83% 8.6px, 72.92% 5.7px, 75% 4.6px, 77.08% 1.7px, 79.17% 8px, 81.25% 8.8px, 83.33% 12.1px, 85.42% 15px, 87.5% 9.6px, 89.58% 6.4px, 91.67% 7.3px, 93.75% 7.4px, 95.83% 6.3px, 97.92% 1.8px, 100% 7.7px, 100% 100%, 0 100%);
+  --tear-b: polygon(0% 3.8px, 2.08% 9.9px, 4.17% 6.8px, 6.25% 3px, 8.33% 6.3px, 10.42% 6.8px, 12.5% 4.3px, 14.58% 7.9px, 16.67% 11.6px, 18.75% 12.2px, 20.83% 14.9px, 22.92% 16.8px, 25% 19px, 27.08% 15.3px, 29.17% 13.5px, 31.25% 16.5px, 33.33% 19px, 35.42% 12.6px, 37.5% 15.2px, 39.58% 14.8px, 41.67% 18px, 43.75% 16px, 45.83% 13.6px, 47.92% 13.8px, 50% 17px, 52.08% 14px, 54.17% 16.5px, 56.25% 12px, 58.33% 15px, 60.42% 18px, 62.5% 17.2px, 64.58% 14.8px, 66.67% 19px, 68.75% 16.6px, 70.83% 11.6px, 72.92% 8.7px, 75% 7.6px, 77.08% 4.7px, 79.17% 11px, 81.25% 11.8px, 83.33% 15.1px, 85.42% 18px, 87.5% 12.6px, 89.58% 9.4px, 91.67% 10.3px, 93.75% 10.4px, 95.83% 9.3px, 97.92% 4.8px, 100% 10.7px, 100% 100%, 0 100%);
+  --color-press-shadow: oklch(23% 0.025 170 / 0.3);
+  --tracking-display: 0.01em; --display-weight: 700;
+  --ease-snap: cubic-bezier(0.22, 1, 0.36, 1);
+}

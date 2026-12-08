@@ -6,3 +6,7 @@ coverage/
 !.env.example
 *.log
 .DS_Store
+
+# Hallmark design-skill records and screenshots
+.hallmark/
+lp/.hallmark/
