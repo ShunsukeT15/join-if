@@ -14,20 +14,34 @@ variable "vpc_cidr" {
   default = "10.40.0.0/16"
 }
 
-variable "db_instance_class" {
-  type    = string
-  default = "db.t4g.micro"
+variable "database_enabled" {
+  description = "false removes the database to stop its cost (a final snapshot is kept); the API then answers 503"
+  type        = bool
+  default     = false
 }
 
 variable "db_engine_version" {
-  description = "PostgreSQL major version (minor upgrades are automatic)"
+  description = "Aurora PostgreSQL version (must support Serverless v2 at 0 ACU, and be >= the snapshot's version when restoring)"
   type        = string
-  default     = "17"
+  default     = "17.9"
 }
 
-variable "db_allocated_storage_gb" {
-  type    = number
-  default = 20
+variable "db_max_acu" {
+  description = "Upper limit of Aurora Serverless v2 capacity (1 ACU = about 2 GiB memory; 0.15 USD/hour in Tokyo)"
+  type        = number
+  default     = 1
+}
+
+variable "db_auto_pause_seconds" {
+  description = "Idle seconds before the database pauses (300 to 86400)"
+  type        = number
+  default     = 300
+}
+
+variable "db_restore_snapshot_identifier" {
+  description = "Snapshot to create the database from when turning it back on (an RDS or Aurora snapshot ARN); empty = start empty"
+  type        = string
+  default     = ""
 }
 
 variable "db_backup_retention_days" {

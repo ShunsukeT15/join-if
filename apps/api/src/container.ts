@@ -16,6 +16,8 @@ export interface Config {
   databaseUrl: string | undefined;
   dbSsl: 'off' | 'require' | 'verify' | undefined;
   dbPoolMax: number;
+  /** 0 = no timeout. See PgPoolOptions.connectTimeoutMs. */
+  dbConnectTimeoutMs: number;
   tokenEncKey: string;
   corsOrigins: string[];
   trustProxy: boolean;
@@ -58,6 +60,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     databaseUrl: env.DATABASE_URL,
     dbSsl,
     dbPoolMax: Number(env.DB_POOL_MAX ?? 10),
+    dbConnectTimeoutMs: Number(env.DB_CONNECT_TIMEOUT_MS ?? 0),
     tokenEncKey,
     corsOrigins: (env.CORS_ORIGINS ?? 'http://localhost:5173')
       .split(',')
@@ -96,7 +99,11 @@ export async function buildContainer(config: Config): Promise<Container> {
   if (config.dataStore === 'postgres') {
     const { PostgresUnitOfWork } = await import('./infrastructure/persistence/postgres/postgresUnitOfWork.js');
     const { createPgPool } = await import('./infrastructure/persistence/postgres/pgClient.js');
-    pool = createPgPool(config.databaseUrl!, { ssl: config.dbSsl, max: config.dbPoolMax });
+    pool = createPgPool(config.databaseUrl!, {
+      ssl: config.dbSsl,
+      max: config.dbPoolMax,
+      connectTimeoutMs: config.dbConnectTimeoutMs,
+    });
     uow = new PostgresUnitOfWork(pool);
   } else {
     uow = new MemoryUnitOfWork();

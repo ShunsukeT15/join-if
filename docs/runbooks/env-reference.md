@@ -9,6 +9,8 @@
 | `DATABASE_URL` | — | `postgres` のとき必須。`postgres://user:pass@host:5432/db` |
 | `DB_SSL` | 自動（Supabase のみ `require`） | `off` / `require`（暗号化のみ）/ `verify`（証明書も検証） |
 | `DB_POOL_MAX` | `10` | DB 接続数の上限。Lambda では `2` |
+| `DB_CONNECT_TIMEOUT_MS` | `0`（待ち続ける） | DB 接続をあきらめるまでの時間。設定すると1回だけ再試行する。Lambda では `12000`（Aurora の一時停止からの再開を待つため） |
+| `SERVICE_PAUSED` | — | `true` のとき、API はすべてのリクエストに 503（停止中）を返し、DB の設定を読まない。Terraform の `database_enabled = false` で設定される |
 | `TOKEN_ENC_KEY` | — | 招待トークン暗号化の鍵（32バイト base64）。`postgres` では必須。`npm run gen-key -w @himitsu/api` で生成。**一度決めたら変えない** |
 | `RATE_LIMIT` | `memory` | `memory`（プロセス内）/ `postgres`（全インスタンス共有）/ `off`（開発用） |
 | `CORS_ORIGINS` | `http://localhost:5173` | 画面と API が別オリジンのとき、画面のオリジンをカンマ区切りで。同一オリジンなら空 |
@@ -38,11 +40,13 @@ AWS では Lambda の環境変数を Terraform（`infra/terraform/api.tf`）が�
 | `region` | `ap-northeast-1` | リージョン |
 | `env` | `prod` | リソース名の環境名 |
 | `vpc_cidr` | `10.40.0.0/16` | VPC の CIDR |
-| `db_instance_class` | `db.t4g.micro` | RDS のサイズ |
-| `db_engine_version` | `17` | PostgreSQL のメジャーバージョン |
-| `db_allocated_storage_gb` | `20` | RDS のストレージ |
+| `database_enabled` | `false` | DB（Aurora Serverless v2）を作るか。`false` で DB を削除し、API は停止中の表示になる |
+| `db_engine_version` | `17.9` | Aurora PostgreSQL のバージョン（0 ACU に対応したもの。スナップショットから戻すときはその版以上） |
+| `db_max_acu` | `1` | DB の処理能力の上限（1 ACU は 0.15 USD/時間） |
+| `db_auto_pause_seconds` | `300` | 使われない状態が何秒続いたら一時停止するか（300〜86400） |
+| `db_restore_snapshot_identifier` | 空 | DB を作るときに戻すスナップショットの ARN。空なら空の DB |
 | `db_backup_retention_days` | `7` | 自動バックアップの保持日数 |
-| `db_deletion_protection` | `true` | RDS の削除保護 |
+| `db_deletion_protection` | `true` | DB の削除保護 |
 | `lambda_memory_mb` | `512` | Lambda のメモリ |
 | `lambda_runtime` | `nodejs22.x` | Lambda のランタイム |
 | `retention_after_close_days` | `30` | 最後の締め切りからデータを削除するまでの日数 |
@@ -68,5 +72,6 @@ terraform -chdir=infra/terraform output
 | `cloudfront_distribution_id` | キャッシュ削除などに使う ID |
 | `web_bucket` | 画面ファイルの S3 バケット |
 | `api_function_name` | Lambda 関数名 |
-| `db_endpoint` | RDS のエンドポイント（VPC 内からのみ到達可能） |
+| `database_enabled` | DB を動かしているか（デプロイスクリプトがマイグレーションの要否に使う） |
+| `db_endpoint` | DB のエンドポイント（VPC 内からのみ到達可能。停止中は空） |
 | `github_web_deploy_role_arn` | GitHub Actions が引き受ける IAM ロール |

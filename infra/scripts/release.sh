@@ -49,7 +49,11 @@ step "4/5 デプロイ"
 
 step "5/5 デプロイ後の確認（スモークテスト）"
 URL="$(terraform -chdir="${TF}" output -raw site_url)"
-node "${ROOT}/infra/scripts/smoke-test.mjs" "${URL}"
+if [ "$(terraform -chdir="${TF}" output -raw database_enabled)" = "true" ]; then
+  node "${ROOT}/infra/scripts/smoke-test.mjs" "${URL}"
+else
+  echo "database_enabled = false（停止中）のため、スモークテストを省略します"
+fi
 
 echo
 echo "完了: ${URL}"

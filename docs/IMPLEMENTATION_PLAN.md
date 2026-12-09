@@ -216,3 +216,12 @@ domain / application は Hono・pg・Node の crypto に依存しない。
 | API | `DELETE /api/rooms/:id`、`DELETE /api/events/:id`（幹事）、`GET /api/meta`（保持日数） |
 | 運用 | Lambda の運用者専用アクション（stats / delete-test-data / delete-room / delete-event / reset-all）と `npm run ops` |
 | 画面 | 管理画面の「削除」（名前の入力が必要）、プライバシーポリシーの日数を設定値から表示 |
+
+### 2026-12-09: DB を未使用時に止まる構成へ（費用削減）
+
+| 層 | 変更 |
+| --- | --- |
+| インフラ | RDS（db.t4g.micro、常時課金）を Aurora PostgreSQL Serverless v2（最小 0 ACU、5分使われないと一時停止）に変更。`database_enabled`（既定 `false`）で DB を作らない停止状態にできる |
+| API | `SERVICE_PAUSED=true` のときは全リクエストに 503（停止中）。`DB_CONNECT_TIMEOUT_MS` で接続に時間制限を付け1回再試行（DB の再開待ち）。Lambda のタイムアウトを 15 → 28 秒 |
+| 定期処理 | 自動締め切りを5分ごと → 1日1回（ルームを開いたときにも締め切られる）。締め切りの記録時刻は最大1日遅れることがあり、その分だけ削除も遅れる |
+| 画面 | 503 のときはサーバーのメッセージ（停止中）を表示 |

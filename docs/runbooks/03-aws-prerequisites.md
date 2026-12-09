@@ -60,7 +60,8 @@ cp example.tfvars terraform.tfvars   # Git には入りません
 | `budget_alert_email` | `""` | 設定すると月額予算アラート（予測・実績が閾値を超えたらメール）を作成 |
 | `monthly_budget_usd` | `40` | 予算額 |
 | `budget_alert_threshold_percent` | `100` | 予測・実績が予算のこの割合を超えたらメール通知 |
-| `db_deletion_protection` | `true` | RDS の削除保護。環境を消すときだけ `false` |
+| `database_enabled` | `false` | DB を作るか。使うときは `true`（未使用時は自動で一時停止）。`false` の間は費用がほぼかからず、API は停止中の表示 |
+| `db_deletion_protection` | `true` | DB の削除保護。DB を消すときだけ `false` |
 | `env` | `prod` | リソース名に入る環境名。別環境を作るなら変更（state も分ける） |
 
 その他は [env-reference.md](./env-reference.md#terraform-の変数)。

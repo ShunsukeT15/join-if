@@ -39,7 +39,8 @@ resource "aws_lambda_function" "api" {
   filename         = data.archive_file.api.output_path
   source_code_hash = data.archive_file.api.output_base64sha256
   memory_size      = var.lambda_memory_mb
-  timeout          = 15
+  # Long enough for the database to resume from a pause (~15 s); CloudFront waits up to 30 s.
+  timeout = 28
 
   vpc_config {
     subnet_ids         = aws_subnet.private[*].id
@@ -48,17 +49,19 @@ resource "aws_lambda_function" "api" {
 
   environment {
     variables = {
-      NODE_OPTIONS         = "--enable-source-maps"
-      NODE_EXTRA_CA_CERTS  = "/var/runtime/ca-cert.pem" # Amazon RDS CAs for TLS verification
-      DATA_STORE           = "postgres"
-      DATABASE_URL         = "postgres://${aws_db_instance.main.username}:${urlencode(random_password.db.result)}@${aws_db_instance.main.address}:${aws_db_instance.main.port}/${aws_db_instance.main.db_name}"
-      DB_SSL               = "verify"
-      DB_POOL_MAX          = "2"
-      TOKEN_ENC_KEY        = random_bytes.token_enc_key.base64
-      RATE_LIMIT           = "postgres"
-      CORS_ORIGINS         = "" # same origin via CloudFront
-      ORIGIN_VERIFY_HEADER = "X-Origin-Verify"
-      ORIGIN_VERIFY_SECRET = random_password.origin_verify.result
+      NODE_OPTIONS          = "--enable-source-maps"
+      NODE_EXTRA_CA_CERTS   = "/var/runtime/ca-cert.pem" # Amazon RDS CAs for TLS verification
+      DATA_STORE            = "postgres"
+      SERVICE_PAUSED        = local.db_enabled ? "false" : "true"
+      DATABASE_URL          = local.db_enabled ? "postgres://himitsu_admin:${urlencode(random_password.db.result)}@${aws_rds_cluster.main[0].endpoint}:5432/himitsu" : ""
+      DB_SSL                = "verify"
+      DB_POOL_MAX           = "2"
+      DB_CONNECT_TIMEOUT_MS = "12000" # then one retry: covers the database resuming from a pause
+      TOKEN_ENC_KEY         = random_bytes.token_enc_key.base64
+      RATE_LIMIT            = "postgres"
+      CORS_ORIGINS          = "" # same origin via CloudFront
+      ORIGIN_VERIFY_HEADER  = "X-Origin-Verify"
+      ORIGIN_VERIFY_SECRET  = random_password.origin_verify.result
       # Data retention (spec §7.5); applied by the daily purge to existing rooms as well.
       RETENTION_AFTER_CLOSE_DAYS = tostring(var.retention_after_close_days)
       RETENTION_UNCLOSED_DAYS    = tostring(var.retention_unclosed_days)
@@ -105,6 +108,7 @@ resource "random_password" "origin_verify" {
 resource "aws_cloudwatch_event_rule" "purge" {
   name                = "${local.name}-purge"
   schedule_expression = "cron(17 18 * * ? *)" # 03:17 JST
+  state               = local.db_enabled ? "ENABLED" : "DISABLED"
 }
 
 resource "aws_cloudwatch_event_target" "purge" {
@@ -113,10 +117,12 @@ resource "aws_cloudwatch_event_target" "purge" {
   input = jsonencode({ action = "purge" })
 }
 
-# Automatic deadlines: close rooms whose deadline has passed (rooms are also closed lazily when opened).
+# Automatic deadlines: close rooms whose deadline has passed. Rooms are also closed when anyone opens them,
+# so a daily run is enough; running it often would keep the database from pausing (and billing).
 resource "aws_cloudwatch_event_rule" "close_due" {
   name                = "${local.name}-close-due"
-  schedule_expression = "rate(5 minutes)"
+  schedule_expression = "cron(15 18 * * ? *)" # 03:15 JST, next to the purge
+  state               = local.db_enabled ? "ENABLED" : "DISABLED"
 }
 
 resource "aws_cloudwatch_event_target" "close_due" {

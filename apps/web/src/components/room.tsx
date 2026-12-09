@@ -117,7 +117,7 @@ export function ErrorView({ error }: { error: unknown }) {
       'URLが間違っているか、無効になっています。招待URLが再発行された・メンバーから外れた・ルームが削除された可能性があります。招待した人に確認してください。';
   } else if (e?.code === 'network') {
     body = e.message;
-  } else if (e?.status === 429) {
+  } else if (e?.status === 429 || e?.status === 503) {
     body = e.message;
   }
   return (

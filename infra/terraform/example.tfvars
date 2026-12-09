@@ -4,4 +4,5 @@
 # budget_alert_threshold_percent = 100
 # retention_after_close_days = 30
 # retention_unclosed_days = 365
+# database_enabled = true   # false (default) removes the database to stop its cost
 # db_deletion_protection = true

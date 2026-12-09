@@ -32,13 +32,17 @@ URL="$(out site_url)"
 echo "==> Waiting for Lambda to be ready"
 aws lambda wait function-updated-v2 --function-name "${FN}"
 
-echo "==> Running DB migrations"
-RESULT_FILE="$(mktemp)"
-aws lambda invoke --function-name "${FN}" --cli-binary-format raw-in-base64-out \
-  --payload '{"action":"migrate"}' "${RESULT_FILE}" >/dev/null
-cat "${RESULT_FILE}"; echo
-if grep -q errorMessage "${RESULT_FILE}"; then echo "migration failed" >&2; exit 1; fi
-rm -f "${RESULT_FILE}"
+if [ "$(out database_enabled)" = "true" ]; then
+  echo "==> Running DB migrations (the first call may wait ~15 s while the database resumes)"
+  RESULT_FILE="$(mktemp)"
+  aws lambda invoke --function-name "${FN}" --cli-binary-format raw-in-base64-out \
+    --cli-read-timeout 60 --payload '{"action":"migrate"}' "${RESULT_FILE}" >/dev/null
+  cat "${RESULT_FILE}"; echo
+  if grep -q errorMessage "${RESULT_FILE}"; then echo "migration failed" >&2; exit 1; fi
+  rm -f "${RESULT_FILE}"
+else
+  echo "==> database_enabled = false: DB なしで停止中のため、マイグレーションを省略します"
+fi
 
 echo "==> Building web"
 VITE_API_BASE_URL="" npm run build -w @himitsu/web --prefix "${ROOT}" >/dev/null

@@ -10,9 +10,9 @@
                                    + X-Origin-Verify ヘッダー（二重チェック）
                                    │
                          ┌──────── VPC（プライベートサブネットのみ、NAT なし）────────┐
-                         │  Lambda (Node.js, arm64) ──TLS(証明書検証)──▶ RDS PostgreSQL │
+                         │  Lambda (Node.js, arm64) ──TLS(証明書検証)──▶ Aurora PG v2   │
                          └────────────────────────────────────────────────────────────┘
-EventBridge（毎日 03:17 JST）→ Lambda { action: "purge" }（期限切れルームと回数制限の掃除）
+EventBridge（毎日 03:15 / 03:17 JST）→ Lambda { action: "close-due" / "purge" }（自動締め切り、期限切れルームと回数制限の掃除）
 ```
 
 | リソース | 名前 |
@@ -20,7 +20,7 @@ EventBridge（毎日 03:17 JST）→ Lambda { action: "purge" }（期限切れ�
 | CloudFront | コメント `himitsu-prod web + api` |
 | S3 | `himitsu-prod-web-<アカウントID>` |
 | Lambda | `himitsu-prod-api` |
-| RDS | `himitsu-prod-db`（PostgreSQL 17, db.t4g.micro） |
+| DB | `himitsu-prod-aurora`（Aurora PostgreSQL 17 Serverless v2、未使用時は一時停止）。`database_enabled = false`（既定）のときは作らない（06-operations.md「停止と再開」） |
 | ロググループ | `/aws/lambda/himitsu-prod-api`（14日保持） |
 
 ## コマンドの早見表

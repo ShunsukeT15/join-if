@@ -13,8 +13,19 @@ type Action = 'migrate' | 'purge' | 'close-due' | 'stats' | 'delete-test-data' |
 type Maintenance = { action: Action; roomId?: string; eventId?: string; prefix?: string; confirm?: string };
 const ACTIONS: readonly string[] = ['migrate', 'purge', 'close-due', 'stats', 'delete-test-data', 'delete-room', 'delete-event', 'reset-all'];
 
-const config = loadConfig();
-const containerPromise: Promise<Container> = buildContainer(config);
+// SERVICE_PAUSED=true: the database has been removed to stop its cost (infra/terraform `database_enabled = false`).
+// The function then answers every request with 503 and never reads the DB settings.
+const paused = process.env.SERVICE_PAUSED === 'true';
+const config = paused ? undefined : loadConfig();
+const containerPromise: Promise<Container> | undefined = config ? buildContainer(config) : undefined;
+
+export const PAUSED_RESPONSE = {
+  statusCode: 503,
+  headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+  body: JSON.stringify({
+    error: { code: 'internal', message: 'Join if は現在停止しています。再開までお待ちください。' },
+  }),
+};
 
 /** "203.0.113.5:4711" or "[2001:db8::1]:4711" / "2001:db8::1:4711" → address without port. */
 export function viewerIp(header: string | undefined): string | undefined {
@@ -27,12 +38,12 @@ export function viewerIp(header: string | undefined): string | undefined {
 let httpHandler: ReturnType<typeof handle> | undefined;
 async function getHttpHandler() {
   if (!httpHandler) {
-    const container = await containerPromise;
+    const container = await containerPromise!;
     const app = createApp({
       deps: container.deps,
       rateLimiter: container.rateLimiter,
-      corsOrigins: config.corsOrigins,
-      originVerify: config.originVerify,
+      corsOrigins: config!.corsOrigins,
+      originVerify: config!.originVerify,
       // CloudFront sets this header itself; viewers cannot spoof it.
       clientIp: (c) => viewerIp(c.req.header('cloudfront-viewer-address')) ?? 'unknown',
       onError: (err, route) =>
@@ -46,10 +57,11 @@ async function getHttpHandler() {
 export const handler = async (event: unknown, context: LambdaContext) => {
   const m = event as Partial<Maintenance> | null;
   const action = m?.action;
+  if (paused) return action ? { paused: true } : PAUSED_RESPONSE;
   // Maintenance events come only from operators with IAM access (aws lambda invoke) or
   // EventBridge; CloudFront requests are HTTP events and never carry `action`.
   if (action && ACTIONS.includes(action)) {
-    const container = await containerPromise;
+    const container = await containerPromise!;
     const deps = container.deps;
     if (action === 'stats') return Ops.opsStats(deps);
     if (action === 'delete-test-data') return Ops.opsDeleteTestData(deps, m?.prefix ?? Ops.TEST_DATA_PREFIX);
