@@ -23,7 +23,7 @@ export const PAUSED_RESPONSE = {
   statusCode: 503,
   headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
   body: JSON.stringify({
-    error: { code: 'internal', message: 'Join if は現在停止しています。再開までお待ちください。' },
+    error: { code: 'internal', message: 'IF参加は現在停止しています。再開までお待ちください。' },
   }),
 };
 

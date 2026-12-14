@@ -17,13 +17,13 @@ export function Layout({ children }: { children: ReactNode }) {
     <>
       <header className="app-header">
         <div className="app-header__inner">
-          <Link to="/" className="brand" aria-label="Join if トップへ">
+          <Link to="/" className="brand" aria-label="IF参加のトップへ">
             <span className="brand__mark" aria-hidden>
               <svg width="16" height="16" viewBox="0 0 24 24">
                 <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </span>
-            Join if
+            IF参加
           </Link>
         </div>
       </header>
@@ -31,7 +31,7 @@ export function Layout({ children }: { children: ReactNode }) {
       <footer className="app-footer">
         <Link to="/terms">利用規約</Link>
         <Link to="/privacy">プライバシーポリシー</Link>
-        <span>© Join if</span>
+        <span>© IF参加</span>
       </footer>
     </>
   );

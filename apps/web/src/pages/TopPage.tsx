@@ -201,7 +201,7 @@ export function TopPage() {
       </form>
 
       <section className="card">
-        <h2 className="card__title">Join if でできること</h2>
+        <h2 className="card__title">IF参加でできること</h2>
         <div className="benefits">
           <div className="benefit">
             <h3 className="benefit__who">答える人</h3>
